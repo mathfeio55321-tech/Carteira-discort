@@ -31,6 +31,17 @@ const comandos = [
         .setRequired(true)
         .setMinValue(1)
         .setMaxValue(10000)
+    ),
+
+  new SlashCommandBuilder()
+    .setName("sacar")
+    .setDescription("Retirar créditos fictícios")
+    .addIntegerOption(option =>
+      option.setName("quantidade")
+        .setDescription("Quantidade de créditos")
+        .setRequired(true)
+        .setMinValue(1)
+        .setMaxValue(10000)
     )
 ].map(c => c.toJSON());
 
@@ -88,6 +99,22 @@ client.on("interactionCreate", async interaction => {
 
       return interaction.editReply(
         `✅ Foram adicionados **${quantidade} créditos fictícios**!`
+      );
+    }
+
+    if (interaction.commandName === "sacar") {
+      const quantidade = interaction.options.getInteger("quantidade");
+
+      if (quantidade > saldo) {
+        return interaction.editReply(
+          "❌ Você não tem créditos suficientes!"
+        );
+      }
+
+      saldos.set(id, saldo - quantidade);
+
+      return interaction.editReply(
+        `🏧 Você retirou **${quantidade} créditos fictícios**!`
       );
     }
   } catch (error) {
