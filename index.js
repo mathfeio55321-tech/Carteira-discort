@@ -20,7 +20,18 @@ const comandos = [
 
   new SlashCommandBuilder()
     .setName("diario")
-    .setDescription("Receber créditos diários")
+    .setDescription("Receber créditos diários"),
+
+  new SlashCommandBuilder()
+    .setName("depositar")
+    .setDescription("Adicionar créditos fictícios")
+    .addIntegerOption(option =>
+      option.setName("quantidade")
+        .setDescription("Quantidade de créditos")
+        .setRequired(true)
+        .setMinValue(1)
+        .setMaxValue(10000)
+    )
 ].map(c => c.toJSON());
 
 client.once("ready", async () => {
@@ -40,32 +51,47 @@ client.once("ready", async () => {
 client.on("interactionCreate", async interaction => {
   if (!interaction.isChatInputCommand()) return;
 
-  const id = interaction.user.id;
-  const saldo = saldos.get(id) || 0;
+  try {
+    await interaction.deferReply();
 
-  if (interaction.commandName === "saldo") {
-    return interaction.reply(
-      `💳 Seu saldo: **${saldo} créditos fictícios**`
-    );
-  }
+    const id = interaction.user.id;
+    const saldo = saldos.get(id) || 0;
 
-  if (interaction.commandName === "diario") {
-    const agora = Date.now();
-    const ultimo = diarios.get(id) || 0;
-
-    if (agora - ultimo < 86400000) {
-      return interaction.reply({
-        content: "⏳ Você já recebeu seu diário hoje!",
-        ephemeral: true
-      });
+    if (interaction.commandName === "saldo") {
+      return interaction.editReply(
+        `💳 Seu saldo: **${saldo} créditos fictícios**`
+      );
     }
 
-    saldos.set(id, saldo + 100);
-    diarios.set(id, agora);
+    if (interaction.commandName === "diario") {
+      const agora = Date.now();
+      const ultimo = diarios.get(id) || 0;
 
-    return interaction.reply(
-      "🎁 Você recebeu **100 créditos fictícios**!"
-    );
+      if (agora - ultimo < 86400000) {
+        return interaction.editReply(
+          "⏳ Você já recebeu seus créditos diários!"
+        );
+      }
+
+      saldos.set(id, saldo + 100);
+      diarios.set(id, agora);
+
+      return interaction.editReply(
+        "🎁 Você recebeu **100 créditos fictícios**!"
+      );
+    }
+
+    if (interaction.commandName === "depositar") {
+      const quantidade = interaction.options.getInteger("quantidade");
+
+      saldos.set(id, saldo + quantidade);
+
+      return interaction.editReply(
+        `✅ Foram adicionados **${quantidade} créditos fictícios**!`
+      );
+    }
+  } catch (error) {
+    console.error("Erro na interação:", error);
   }
 });
 
