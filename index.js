@@ -6,12 +6,27 @@ const {
   SlashCommandBuilder
 } = require("discord.js");
 
+const fs = require("fs");
+
+const ARQUIVO = "./dados.json";
+
+function carregarDados() {
+  try {
+    return JSON.parse(fs.readFileSync(ARQUIVO, "utf8"));
+  } catch {
+    return { saldos: {}, diarios: {} };
+  }
+}
+
+let dados = carregarDados();
+
+function salvarDados() {
+  fs.writeFileSync(ARQUIVO, JSON.stringify(dados, null, 2));
+}
+
 const client = new Client({
   intents: [GatewayIntentBits.Guilds]
 });
-
-const saldos = new Map();
-const diarios = new Map();
 
 const comandos = [
   new SlashCommandBuilder()
@@ -27,7 +42,7 @@ const comandos = [
     .setDescription("Adicionar créditos fictícios")
     .addIntegerOption(option =>
       option.setName("quantidade")
-        .setDescription("Quantidade de créditos")
+        .setDescription("Quantidade")
         .setRequired(true)
         .setMinValue(1)
         .setMaxValue(10000)
@@ -38,7 +53,7 @@ const comandos = [
     .setDescription("Retirar créditos fictícios")
     .addIntegerOption(option =>
       option.setName("quantidade")
-        .setDescription("Quantidade de créditos")
+        .setDescription("Quantidade")
         .setRequired(true)
         .setMinValue(1)
         .setMaxValue(10000)
@@ -66,7 +81,7 @@ client.on("interactionCreate", async interaction => {
     await interaction.deferReply();
 
     const id = interaction.user.id;
-    const saldo = saldos.get(id) || 0;
+    const saldo = Number(dados.saldos[id] || 0);
 
     if (interaction.commandName === "saldo") {
       return interaction.editReply(
@@ -76,16 +91,17 @@ client.on("interactionCreate", async interaction => {
 
     if (interaction.commandName === "diario") {
       const agora = Date.now();
-      const ultimo = diarios.get(id) || 0;
+      const ultimo = Number(dados.diarios[id] || 0);
 
       if (agora - ultimo < 86400000) {
         return interaction.editReply(
-          "⏳ Você já recebeu seus créditos diários!"
+          "⏳ Você já recebeu seu diário hoje!"
         );
       }
 
-      saldos.set(id, saldo + 100);
-      diarios.set(id, agora);
+      dados.saldos[id] = saldo + 100;
+      dados.diarios[id] = agora;
+      salvarDados();
 
       return interaction.editReply(
         "🎁 Você recebeu **100 créditos fictícios**!"
@@ -95,10 +111,11 @@ client.on("interactionCreate", async interaction => {
     if (interaction.commandName === "depositar") {
       const quantidade = interaction.options.getInteger("quantidade");
 
-      saldos.set(id, saldo + quantidade);
+      dados.saldos[id] = saldo + quantidade;
+      salvarDados();
 
       return interaction.editReply(
-        `✅ Foram adicionados **${quantidade} créditos fictícios**!`
+        `✅ Adicionados **${quantidade} créditos fictícios**!`
       );
     }
 
@@ -111,14 +128,22 @@ client.on("interactionCreate", async interaction => {
         );
       }
 
-      saldos.set(id, saldo - quantidade);
+      dados.saldos[id] = saldo - quantidade;
+      salvarDados();
 
       return interaction.editReply(
-        `🏧 Você retirou **${quantidade} créditos fictícios**!`
+        `🏧 Retirados **${quantidade} créditos fictícios**!`
       );
     }
+
   } catch (error) {
     console.error("Erro na interação:", error);
+
+    if (interaction.deferred) {
+      await interaction.editReply(
+        "Ocorreu um erro. Tente novamente."
+      ).catch(() => {});
+    }
   }
 });
 
