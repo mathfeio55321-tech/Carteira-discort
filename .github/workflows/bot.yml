@@ -1,0 +1,24 @@
+name: Iniciar carteira Discord
+
+on:
+  workflow_dispatch:
+
+jobs:
+  iniciar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências
+        run: npm install discord.js
+
+      - name: Iniciar bot
+        run: node index.js
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
