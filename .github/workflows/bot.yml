@@ -16,9 +16,11 @@ jobs:
           node-version: 24
 
       - name: Instalar dependências
-        run: npm install discord.js
+        run: npm install discord.js @supabase/supabase-js
 
       - name: Iniciar bot
         run: node index.js
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.supabase_secret_key }}
