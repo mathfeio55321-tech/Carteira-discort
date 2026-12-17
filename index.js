@@ -6,23 +6,12 @@ const {
   SlashCommandBuilder
 } = require("discord.js");
 
-const fs = require("fs");
+const { createClient } = require("@supabase/supabase-js");
 
-const ARQUIVO = "./dados.json";
-
-function carregarDados() {
-  try {
-    return JSON.parse(fs.readFileSync(ARQUIVO, "utf8"));
-  } catch {
-    return { saldos: {}, diarios: {} };
-  }
-}
-
-let dados = carregarDados();
-
-function salvarDados() {
-  fs.writeFileSync(ARQUIVO, JSON.stringify(dados, null, 2));
-}
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SECRET_KEY
+);
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds]
@@ -40,8 +29,8 @@ const comandos = [
   new SlashCommandBuilder()
     .setName("depositar")
     .setDescription("Adicionar créditos fictícios")
-    .addIntegerOption(option =>
-      option.setName("quantidade")
+    .addIntegerOption(o =>
+      o.setName("quantidade")
         .setDescription("Quantidade")
         .setRequired(true)
         .setMinValue(1)
@@ -51,8 +40,8 @@ const comandos = [
   new SlashCommandBuilder()
     .setName("sacar")
     .setDescription("Retirar créditos fictícios")
-    .addIntegerOption(option =>
-      option.setName("quantidade")
+    .addIntegerOption(o =>
+      o.setName("quantidade")
         .setDescription("Quantidade")
         .setRequired(true)
         .setMinValue(1)
@@ -60,7 +49,31 @@ const comandos = [
     )
 ].map(c => c.toJSON());
 
-client.once("ready", async () => {
+async function buscar(id) {
+  const { data, error } = await supabase
+    .from("carteira")
+    .select("*")
+    .eq("usuario_id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data || {
+    usuario_id: id,
+    saldo: 0,
+    ultimo_diario: 0
+  };
+}
+
+async function salvar(dados) {
+  const { error } = await supabase
+    .from("carteira")
+    .upsert(dados, { onConflict: "usuario_id" });
+
+  if (error) throw error;
+}
+
+client.once("clientReady", async () => {
   console.log(`Carteira ligada: ${client.user.tag}`);
 
   const rest = new REST({ version: "10" })
@@ -81,7 +94,8 @@ client.on("interactionCreate", async interaction => {
     await interaction.deferReply();
 
     const id = interaction.user.id;
-    const saldo = Number(dados.saldos[id] || 0);
+    const dados = await buscar(id);
+    const saldo = Number(dados.saldo);
 
     if (interaction.commandName === "saldo") {
       return interaction.editReply(
@@ -91,28 +105,28 @@ client.on("interactionCreate", async interaction => {
 
     if (interaction.commandName === "diario") {
       const agora = Date.now();
-      const ultimo = Number(dados.diarios[id] || 0);
 
-      if (agora - ultimo < 86400000) {
+      if (agora - Number(dados.ultimo_diario) < 86400000) {
         return interaction.editReply(
           "⏳ Você já recebeu seu diário hoje!"
         );
       }
 
-      dados.saldos[id] = saldo + 100;
-      dados.diarios[id] = agora;
-      salvarDados();
+      dados.saldo = saldo + 100;
+      dados.ultimo_diario = agora;
+
+      await salvar(dados);
 
       return interaction.editReply(
         "🎁 Você recebeu **100 créditos fictícios**!"
       );
     }
 
-    if (interaction.commandName === "depositar") {
-      const quantidade = interaction.options.getInteger("quantidade");
+    const quantidade = interaction.options.getInteger("quantidade");
 
-      dados.saldos[id] = saldo + quantidade;
-      salvarDados();
+    if (interaction.commandName === "depositar") {
+      dados.saldo = saldo + quantidade;
+      await salvar(dados);
 
       return interaction.editReply(
         `✅ Adicionados **${quantidade} créditos fictícios**!`
@@ -120,16 +134,14 @@ client.on("interactionCreate", async interaction => {
     }
 
     if (interaction.commandName === "sacar") {
-      const quantidade = interaction.options.getInteger("quantidade");
-
       if (quantidade > saldo) {
         return interaction.editReply(
           "❌ Você não tem créditos suficientes!"
         );
       }
 
-      dados.saldos[id] = saldo - quantidade;
-      salvarDados();
+      dados.saldo = saldo - quantidade;
+      await salvar(dados);
 
       return interaction.editReply(
         `🏧 Retirados **${quantidade} créditos fictícios**!`
@@ -137,7 +149,7 @@ client.on("interactionCreate", async interaction => {
     }
 
   } catch (error) {
-    console.error("Erro na interação:", error);
+    console.error(error);
 
     if (interaction.deferred) {
       await interaction.editReply(
