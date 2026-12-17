@@ -1,0 +1,72 @@
+const {
+  Client,
+  GatewayIntentBits,
+  REST,
+  Routes,
+  SlashCommandBuilder
+} = require("discord.js");
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds]
+});
+
+const saldos = new Map();
+const diarios = new Map();
+
+const comandos = [
+  new SlashCommandBuilder()
+    .setName("saldo")
+    .setDescription("Consultar seu saldo"),
+
+  new SlashCommandBuilder()
+    .setName("diario")
+    .setDescription("Receber créditos diários")
+].map(c => c.toJSON());
+
+client.once("ready", async () => {
+  console.log(`Carteira ligada: ${client.user.tag}`);
+
+  const rest = new REST({ version: "10" })
+    .setToken(process.env.DISCORD_TOKEN);
+
+  await rest.put(
+    Routes.applicationCommands(client.user.id),
+    { body: comandos }
+  );
+
+  console.log("Comandos registrados!");
+});
+
+client.on("interactionCreate", async interaction => {
+  if (!interaction.isChatInputCommand()) return;
+
+  const id = interaction.user.id;
+  const saldo = saldos.get(id) || 0;
+
+  if (interaction.commandName === "saldo") {
+    return interaction.reply(
+      `💳 Seu saldo: **${saldo} créditos fictícios**`
+    );
+  }
+
+  if (interaction.commandName === "diario") {
+    const agora = Date.now();
+    const ultimo = diarios.get(id) || 0;
+
+    if (agora - ultimo < 86400000) {
+      return interaction.reply({
+        content: "⏳ Você já recebeu seu diário hoje!",
+        ephemeral: true
+      });
+    }
+
+    saldos.set(id, saldo + 100);
+    diarios.set(id, agora);
+
+    return interaction.reply(
+      "🎁 Você recebeu **100 créditos fictícios**!"
+    );
+  }
+});
+
+client.login(process.env.DISCORD_TOKEN);
