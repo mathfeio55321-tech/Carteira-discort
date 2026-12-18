@@ -154,10 +154,10 @@ client.on("interactionCreate", async interaction => {
       dados.saldo = Number(dados.saldo) + quantidade;
       await salvar(dados);
 
-     return interaction.editReply(
-  "✅ Adicionados " + quantidade +
-  " créditos fictícios! Saldo: " + dados.saldo + "."
-);
+      return interaction.editReply(
+        "✅ Adicionados " + quantidade +
+        " créditos fictícios! Saldo: " + dados.saldo + "."
+      );
     } catch (error) {
       console.error(error);
       return interaction.editReply("Erro ao atualizar sua carteira.");
