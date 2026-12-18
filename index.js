@@ -3,7 +3,10 @@ const {
   GatewayIntentBits,
   REST,
   Routes,
-  SlashCommandBuilder
+  SlashCommandBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
 } = require("discord.js");
 
 const { createClient } = require("@supabase/supabase-js");
@@ -142,7 +145,32 @@ client.on("interactionCreate", async interaction => {
       );
     }
 if (interaction.commandName === "carteira") {
-  return interaction.editReply("💳 SUA CARTEIRA");
+  const botoes = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId("depositar")
+      .setLabel("Depositar")
+      .setStyle(ButtonStyle.Success),
+
+    new ButtonBuilder()
+      .setCustomId("sacar")
+      .setLabel("Sacar")
+      .setStyle(ButtonStyle.Danger),
+
+    new ButtonBuilder()
+      .setCustomId("transferir")
+      .setLabel("Transferir")
+      .setStyle(ButtonStyle.Primary),
+
+    new ButtonBuilder()
+      .setCustomId("extrato")
+      .setLabel("Extrato")
+      .setStyle(ButtonStyle.Secondary)
+  );
+
+  return interaction.editReply({
+    content: 💳 SUA CARTEIRA\n\n💰 Saldo: ${saldo} créditos fictícios,
+    components: [botoes]
+  });
 }
     const quantidade = interaction.options.getInteger("quantidade");
 
