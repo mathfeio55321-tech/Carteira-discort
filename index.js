@@ -149,15 +149,14 @@ client.on("interactionCreate", async interaction => {
     }
 
   } catch (error) {
-    console.error(error);
+  console.error(error);
 
-    if (interaction.deferred) {
-      await interaction.editReply(
-        "Ocorreu um erro. Tente novamente."
-      ).catch(() => {});
-    }
+  if (interaction.deferred) {
+    await interaction.editReply(
+      "Ocorreu um erro. Tente novamente."
+    ).catch(() => {});
   }
-});
+}
 client.on("interactionCreate", async interaction => {
   if (!interaction.isButton()) return;
 
@@ -177,5 +176,4 @@ client.on("interactionCreate", async interaction => {
     });
   }
 });
-
 client.login(process.env.DISCORD_TOKEN);
