@@ -176,6 +176,8 @@ client.on("interactionCreate", async interaction => {
     ).catch(() => {});
   }
 }
+});
+
 client.on("interactionCreate", async interaction => {
   if (!interaction.isButton()) return;
 
