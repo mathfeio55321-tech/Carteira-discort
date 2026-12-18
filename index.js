@@ -155,7 +155,8 @@ client.on("interactionCreate", async interaction => {
       await salvar(dados);
 
      return interaction.editReply(
-  ✅ Adicionados ${quantidade} créditos fictícios! Saldo: ${dados.saldo}.
+  "✅ Adicionados " + quantidade +
+  " créditos fictícios! Saldo: " + dados.saldo + "."
 );
     } catch (error) {
       console.error(error);
