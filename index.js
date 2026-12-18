@@ -46,7 +46,25 @@ const comandos = [
         .setRequired(true)
         .setMinValue(1)
         .setMaxValue(10000)
-    )
+   new SlashCommandBuilder()
+  .setName("transferir")
+  .setDescription("Transferir créditos fictícios")
+  .addUserOption(o =>
+    o.setName("usuario")
+      .setDescription("Quem vai receber")
+      .setRequired(true)
+  )
+  .addIntegerOption(o =>
+    o.setName("quantidade")
+      .setDescription("Quantidade")
+      .setRequired(true)
+      .setMinValue(1)
+      .setMaxValue(10000)
+  ),
+
+new SlashCommandBuilder()
+  .setName("carteira")
+  .setDescription("Abrir minha carteira"),
 ].map(c => c.toJSON());
 
 async function buscar(id) {
