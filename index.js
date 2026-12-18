@@ -110,7 +110,7 @@ client.on("interactionCreate", async interaction => {
   if (!interaction.isChatInputCommand()) return;
 
   try {
-    await interaction.deferReply();
+    await interaction.deferReply({ ephemeral: true });
 
     const id = interaction.user.id;
     const dados = await buscar(id);
