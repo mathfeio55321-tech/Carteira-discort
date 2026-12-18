@@ -2,9 +2,6 @@ name: Iniciar Carteira Discord
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 jobs:
   iniciar:
