@@ -38,15 +38,16 @@ const comandos = [
     ),
 
   new SlashCommandBuilder()
-    .setName("sacar")
-    .setDescription("Retirar créditos fictícios")
-    .addIntegerOption(o =>
-      o.setName("quantidade")
-        .setDescription("Quantidade")
-        .setRequired(true)
-        .setMinValue(1)
-        .setMaxValue(10000)
-   new SlashCommandBuilder()
+  .setName("sacar")
+  .setDescription("Retirar créditos fictícios")
+  .addIntegerOption(o =>
+    o.setName("quantidade")
+      .setDescription("Quantidade")
+      .setRequired(true)
+      .setMinValue(1)
+      .setMaxValue(10000)
+  ),
+  new SlashCommandBuilder()
   .setName("transferir")
   .setDescription("Transferir créditos fictícios")
   .addUserOption(o =>
