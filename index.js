@@ -3,10 +3,13 @@ const {
   GatewayIntentBits,
   REST,
   Routes,
-  SlashCommandBuilder,
+ SlashCommandBuilder,
   ActionRowBuilder,
   ButtonBuilder,
-  ButtonStyle
+  ButtonStyle,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle
 } = require("discord.js");
 
 const { createClient } = require("@supabase/supabase-js");
@@ -111,21 +114,55 @@ client.once("clientReady", async () => {
 });
 
 client.on("interactionCreate", async interaction => {
-  if (!interaction.isChatInputCommand()) return;
+  if (interaction.isButton()) {
+    if (interaction.customId !== "depositar") return;
 
-  try {
-    await interaction.deferReply();
-console.log("Comando recebido:", interaction.commandName);
-    const id = interaction.user.id;
-    const dados = await buscar(id);
-    const saldo = Number(dados.saldo);
+    const modal = new ModalBuilder()
+      .setCustomId("modal_depositar")
+      .setTitle("Depositar créditos");
 
-    if (interaction.commandName === "saldo") {
-      return interaction.editReply(
-        `💳 Seu saldo: **${saldo} créditos fictícios**`
-      );
+    const campo = new TextInputBuilder()
+      .setCustomId("quantidade")
+      .setLabel("Quantidade de créditos")
+      .setStyle(TextInputStyle.Short)
+      .setRequired(true)
+      .setPlaceholder("Ex.: 100");
+
+    modal.addComponents(
+      new ActionRowBuilder().addComponents(campo)
+    );
+
+    await interaction.showModal(modal);
+    return;
+  }
+
+  if (interaction.isModalSubmit()) {
+    if (interaction.customId !== "modal_depositar") return;
+
+    await interaction.deferReply({ ephemeral: true });
+
+    const quantidade = Number(
+      interaction.fields.getTextInputValue("quantidade")
+    );
+
+    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 10000) {
+      return interaction.editReply("Informe um número entre 1 e 10000.");
     }
 
+    try {
+      const dados = await buscar(interaction.user.id);
+      dados.saldo = Number(dados.saldo) + quantidade;
+      await salvar(dados);
+
+      return interaction.editReply(
+        ✅ Adicionados ${quantidade} créditos fictícios! Saldo: ${dados.saldo}.
+      );
+    } catch (error) {
+      console.error(error);
+      return interaction.editReply("Erro ao atualizar sua carteira.");
+    }
+  }
+});
     if (interaction.commandName === "diario") {
       const agora = Date.now();
 
