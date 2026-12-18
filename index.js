@@ -158,5 +158,24 @@ client.on("interactionCreate", async interaction => {
     }
   }
 });
+client.on("interactionCreate", async interaction => {
+  if (!interaction.isButton()) return;
+
+  const botoes = {
+    depositar: "Você escolheu depositar!",
+    sacar: "Você escolheu sacar!",
+    transferir: "Você escolheu transferir!",
+    extrato: "Você escolheu consultar o extrato!"
+  };
+
+  const resposta = botoes[interaction.customId];
+
+  if (resposta) {
+    await interaction.reply({
+      content: resposta,
+      ephemeral: true
+    });
+  }
+});
 
 client.login(process.env.DISCORD_TOKEN);
