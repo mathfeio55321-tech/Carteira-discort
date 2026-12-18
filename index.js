@@ -48,6 +48,9 @@ const comandos = [
       .setMaxValue(10000)
   ),
   new SlashCommandBuilder()
+  .setName("carteira")
+  .setDescription("Abrir sua carteira"),
+  new SlashCommandBuilder()
   .setName("transferir")
   .setDescription("Transferir créditos fictícios")
   .addUserOption(o =>
