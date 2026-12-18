@@ -1,0 +1,13 @@
+{
+  "name": "carteira-discord",
+  "version": "1.0.0",
+  "description": "Bot de carteira para Discord",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "@supabase/supabase-js": "^2.49.1"
+  }
+}
