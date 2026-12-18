@@ -114,6 +114,7 @@ client.once("clientReady", async () => {
 });
 
 client.on("interactionCreate", async interaction => {
+  // BOTÃO DE DEPOSITAR
   if (interaction.isButton()) {
     if (interaction.customId !== "depositar") return;
 
@@ -136,6 +137,7 @@ client.on("interactionCreate", async interaction => {
     return;
   }
 
+  // ENVIO DO MODAL
   if (interaction.isModalSubmit()) {
     if (interaction.customId !== "modal_depositar") return;
 
@@ -155,7 +157,7 @@ client.on("interactionCreate", async interaction => {
       await salvar(dados);
 
       return interaction.editReply(
-        "✅ Adicionados " + quantidade +
+        "Adicionados " + quantidade +
         " créditos fictícios! Saldo: " + dados.saldo + "."
       );
     } catch (error) {
@@ -163,53 +165,63 @@ client.on("interactionCreate", async interaction => {
       return interaction.editReply("Erro ao atualizar sua carteira.");
     }
   }
-});
+
+  // COMANDOS DO DISCORD
+  if (!interaction.isChatInputCommand()) return;
+
+  try {
+    await interaction.deferReply();
+
+    const id = interaction.user.id;
+    const dados = await buscar(id);
+    const saldo = Number(dados.saldo);
+
+    if (interaction.commandName === "saldo") {
+      return interaction.editReply(
+        "Seu saldo: " + saldo + " créditos fictícios."
+      );
+    }
+
     if (interaction.commandName === "diario") {
       const agora = Date.now();
 
-      if (agora - Number(dados.ultimo_diario) < 86400000) {
-        return interaction.editReply(
-          "⏳ Você já recebeu seu diário hoje!"
-        );
+      if (agora - Number(dados.ultimo_diario || 0) < 86400000) {
+        return interaction.editReply("Você já recebeu seu diário hoje!");
       }
 
       dados.saldo = saldo + 100;
       dados.ultimo_diario = agora;
-
       await salvar(dados);
 
-      return interaction.editReply(
-        "🎁 Você recebeu **100 créditos fictícios**!"
-      );
+      return interaction.editReply("Você recebeu 100 créditos fictícios!");
     }
-if (interaction.commandName === "carteira") {
-  const botoes = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId("depositar")
-      .setLabel("Depositar")
-      .setStyle(ButtonStyle.Success),
 
-    new ButtonBuilder()
-      .setCustomId("sacar")
-      .setLabel("Sacar")
-      .setStyle(ButtonStyle.Danger),
+    if (interaction.commandName === "carteira") {
+      const botoes = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId("depositar")
+          .setLabel("Depositar")
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId("sacar")
+          .setLabel("Sacar")
+          .setStyle(ButtonStyle.Danger),
+        new ButtonBuilder()
+          .setCustomId("transferir")
+          .setLabel("Transferir")
+          .setStyle(ButtonStyle.Primary),
+        new ButtonBuilder()
+          .setCustomId("extrato")
+          .setLabel("Extrato")
+          .setStyle(ButtonStyle.Secondary)
+      );
 
-    new ButtonBuilder()
-      .setCustomId("transferir")
-      .setLabel("Transferir")
-      .setStyle(ButtonStyle.Primary),
+      return interaction.editReply({
+        content: "SUA CARTEIRA",
+        components: [botoes]
+      });
+    }
 
-    new ButtonBuilder()
-      .setCustomId("extrato")
-      .setLabel("Extrato")
-      .setStyle(ButtonStyle.Secondary)
-  );
-
-  return interaction.editReply({
-    content: "💳 SUA CARTEIRA",
-    components: [botoes]
-  });
-}
     const quantidade = interaction.options.getInteger("quantidade");
 
     if (interaction.commandName === "depositar") {
@@ -217,54 +229,31 @@ if (interaction.commandName === "carteira") {
       await salvar(dados);
 
       return interaction.editReply(
-        `✅ Adicionados **${quantidade} créditos fictícios**!`
+        "Adicionados " + quantidade + " créditos fictícios!"
       );
     }
 
     if (interaction.commandName === "sacar") {
       if (quantidade > saldo) {
-        return interaction.editReply(
-          "❌ Você não tem créditos suficientes!"
-        );
+        return interaction.editReply("Você não tem créditos suficientes!");
       }
 
       dados.saldo = saldo - quantidade;
       await salvar(dados);
 
       return interaction.editReply(
-        `🏧 Retirados **${quantidade} créditos fictícios**!`
+        "Retirados " + quantidade + " créditos fictícios!"
       );
     }
 
   } catch (error) {
-  console.error(error);
+    console.error(error);
 
-  if (interaction.deferred) {
-    await interaction.editReply(
-      "Ocorreu um erro. Tente novamente."
-    ).catch(() => {});
-  }
-}
-});
-
-client.on("interactionCreate", async interaction => {
-  if (!interaction.isButton()) return;
-
-  const botoes = {
-    depositar: "Você escolheu depositar!",
-    sacar: "Você escolheu sacar!",
-    transferir: "Você escolheu transferir!",
-    extrato: "Você escolheu consultar o extrato!"
-  };
-
-  const resposta = botoes[interaction.customId];
-
-  if (resposta) {
-    await interaction.reply({
-      content: resposta,
-      ephemeral: true
-    });
+    if (interaction.deferred) {
+      await interaction.editReply("Ocorreu um erro. Tente novamente.").catch(() => {});
+    }
   }
 });
+
   
 client.login(process.env.DISCORD_TOKEN);
