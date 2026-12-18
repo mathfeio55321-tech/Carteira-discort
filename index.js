@@ -115,7 +115,7 @@ client.on("interactionCreate", async interaction => {
 
   try {
     await interaction.deferReply();
-
+console.log("Comando recebido:", interaction.commandName);
     const id = interaction.user.id;
     const dados = await buscar(id);
     const saldo = Number(dados.saldo);
