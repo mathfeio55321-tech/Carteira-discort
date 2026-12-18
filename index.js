@@ -168,7 +168,7 @@ if (interaction.commandName === "carteira") {
   );
 
   return interaction.editReply({
-    content: 💳 SUA CARTEIRA\n\n💰 Saldo: ${saldo} créditos fictícios,
+    content: "💳 SUA CARTEIRA",
     components: [botoes]
   });
 }
