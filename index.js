@@ -70,7 +70,7 @@ new SlashCommandBuilder()
 
 async function buscar(id) {
   const { data, error } = await supabase
-    .from("carteira")
+    .from("carteira_bot")
     .select("*")
     .eq("usuario_id", id)
     .maybeSingle();
@@ -86,7 +86,7 @@ async function buscar(id) {
 
 async function salvar(dados) {
   const { error } = await supabase
-    .from("carteira")
+    .from("carteira_bot")
     .upsert(dados, { onConflict: "usuario_id" });
 
   if (error) throw error;
