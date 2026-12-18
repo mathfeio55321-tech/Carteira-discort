@@ -66,9 +66,7 @@ const comandos = [
       .setMaxValue(10000)
   ),
 
-new SlashCommandBuilder()
-  .setName("carteira")
-  .setDescription("Abrir minha carteira"),
+
 ].map(c => c.toJSON());
 
 async function buscar(id) {
