@@ -140,7 +140,12 @@ client.on("interactionCreate", async interaction => {
         "🎁 Você recebeu **100 créditos fictícios**!"
       );
     }
-
+if (interaction.commandName === "carteira") {
+  return interaction.editReply({
+    content: 💳 **SUA CARTEIRA**\n\n💰 Saldo: ${saldo} créditos fictícios,
+    components: []
+  });
+}
     const quantidade = interaction.options.getInteger("quantidade");
 
     if (interaction.commandName === "depositar") {
